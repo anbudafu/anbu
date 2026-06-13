@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>あん老師の中国語！</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700&display=swap');
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Noto Serif JP', 'Hiragino Mincho Pro', serif;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background: url('Guilin-Li-River-China.jpg') center center / cover no-repeat fixed;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* 山水画背景 */
+  #bg-canvas { display: none; }
+
+  /* 霞のオーバーレイ */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: linear-gradient(
+      180deg,
+      rgba(180,210,230,0.25) 0%,
+      rgba(200,230,220,0.15) 50%,
+      rgba(180,220,200,0.25) 100%
+    );
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  header, #voice-status, #setup, #chat-container {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* ヘッダー */
+  header {
+    background: linear-gradient(180deg,
+      rgba(180,30,30,0.92) 0%,
+      rgba(150,20,20,0.92) 100%);
+    border-bottom: 3px solid #d4af37;
+    backdrop-filter: blur(4px);
+  }
+  header::before {
+    content: '龍 ✦ 福 ✦ 喜 ✦ 壽 ✦ 龍 ✦ 福 ✦ 喜 ✦ 壽 ✦ 龍 ✦ 福 ✦ 喜 ✦ 壽';
+    display: block;
+    background: rgba(120,15,15,0.85);
+    color: #f0c040;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-align: center;
+    padding: 4px 0;
+    border-bottom: 1px solid #a07820;
+  }
+  .header-main {
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+    gap: 14px;
+  }
+  .lantern { font-size: 28px; animation: swing 3s ease-in-out infinite; transform-origin: top center; }
+  @keyframes swing { 0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)} }
+
+  .header-title h1 {
+    font-size: 22px;
+    font-weight: 700;
+    color: #ffd700;
+    text-shadow: 0 0 14px rgba(255,200,0,0.7), 2px 2px 0 rgba(80,0,0,0.6);
+    letter-spacing: 2px;
+  }
+  .header-title p { font-size: 11px; color: #f0c878; letter-spacing: 3px; margin-top: 2px; }
+
+  .voice-toggle {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    cursor: pointer;
+    background: rgba(255,215,0,0.15);
+    border: 1px solid rgba(212,175,55,0.7);
+    color: #ffd700;
+    padding: 6px 12px;
+    border-radius: 20px;
+    user-select: none;
+    font-family: inherit;
+    transition: background 0.2s;
+  }
+  .voice-toggle:hover { background: rgba(255,215,0,0.28); }
+
+  /* 音声バナー */
+  #voice-status {
+    display: none;
+    background: linear-gradient(90deg, rgba(180,30,30,0.9), rgba(200,50,50,0.9), rgba(180,30,30,0.9));
+    color: #ffd700;
+    text-align: center;
+    font-size: 13px;
+    padding: 7px;
+    letter-spacing: 2px;
+    border-bottom: 1px solid #d4af37;
+    backdrop-filter: blur(4px);
+  }
+
+  /* セットアップ */
+  #setup {
+    max-width: 460px;
+    margin: 40px auto;
+    background: rgba(255,252,245,0.88);
+    border: 2px solid #c8a050;
+    border-radius: 6px;
+    padding: 32px;
+    box-shadow: 0 8px 32px rgba(100,40,0,0.18), 0 2px 8px rgba(0,0,0,0.1);
+    backdrop-filter: blur(8px);
+    position: relative;
+  }
+  #setup::before, #setup::after {
+    content: '✦';
+    position: absolute;
+    color: #c8a050;
+    font-size: 18px;
+    top: 12px;
+  }
+  #setup::before { left: 16px; }
+  #setup::after  { right: 16px; }
+  #setup h2 { font-size: 18px; color: #8b2500; margin-bottom: 12px; text-align: center; letter-spacing: 2px; }
+  #setup p  { font-size: 13px; color: #6b4020; margin-bottom: 20px; line-height: 1.8; text-align: center; }
+  #setup input {
+    width: 100%; padding: 12px;
+    background: #fffdf5;
+    border: 1px solid #c8a050;
+    border-radius: 4px;
+    font-size: 14px;
+    margin-bottom: 12px;
+    color: #3a1a00;
+    outline: none;
+    font-family: monospace;
+  }
+  #setup input:focus { border-color: #8b2500; box-shadow: 0 0 8px rgba(139,37,0,0.2); }
+  #setup button {
+    width: 100%; padding: 13px;
+    background: linear-gradient(180deg, #c0392b, #8b1a00);
+    color: #ffd700;
+    border: 2px solid #d4af37;
+    border-radius: 4px;
+    font-size: 15px;
+    cursor: pointer;
+    font-weight: bold;
+    letter-spacing: 3px;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  #setup button:hover { background: linear-gradient(180deg, #e74c3c, #c0392b); box-shadow: 0 4px 16px rgba(212,175,55,0.3); }
+  #setup .note { font-size: 11px; color: #a07030; margin-top: 14px; text-align: center; }
+  #setup .note a { color: #8b2500; }
+
+  /* チャット */
+  #chat-container { display: none; flex-direction: column; flex: 1; overflow: hidden; }
+
+  #messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(180,30,30,0.4) transparent;
+  }
+  #messages::-webkit-scrollbar { width: 6px; }
+  #messages::-webkit-scrollbar-thumb { background: rgba(180,30,30,0.35); border-radius: 3px; }
+
+  .message { max-width: 80%; display: flex; flex-direction: column; gap: 4px; }
+  .message.user { align-self: flex-end; align-items: flex-end; }
+  .message.ai   { align-self: flex-start; align-items: flex-start; }
+
+  .label { font-size: 11px; color: #a07030; padding: 0 6px; letter-spacing: 2px; }
+
+  .bubble { padding: 13px 17px; border-radius: 6px; line-height: 1.7; }
+
+  .user .bubble {
+    background: linear-gradient(135deg, rgba(180,30,30,0.88), rgba(140,15,15,0.88));
+    color: #fff5e8;
+    border: 1px solid rgba(212,175,55,0.5);
+    border-bottom-right-radius: 2px;
+    box-shadow: 2px 3px 10px rgba(100,0,0,0.2);
+    backdrop-filter: blur(6px);
+  }
+  .ai .bubble {
+    background: rgba(255,252,242,0.88);
+    color: #2a1200;
+    border: 1px solid rgba(180,140,60,0.4);
+    border-bottom-left-radius: 2px;
+    box-shadow: 2px 3px 10px rgba(100,60,0,0.12);
+    backdrop-filter: blur(6px);
+  }
+
+  .chinese-text { font-size: 22px; font-weight: 700; color: #8b1a00; line-height: 1.8; }
+  .pinyin { font-size: 13px; color: #b85c00; letter-spacing: 1px; font-family: sans-serif; }
+  .japanese { font-size: 13px; color: #6b4020; margin-top: 6px; border-top: 1px solid rgba(180,140,60,0.3); padding-top: 6px; }
+  .user-annotation { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; margin-top: 5px; }
+  .u-chinese {
+    font-size: 16px;
+    font-weight: bold;
+    color: #7a0000;
+    background: rgba(255, 245, 220, 0.95);
+    padding: 5px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(200,100,50,0.5);
+  }
+  .u-pinyin {
+    font-size: 12px;
+    color: #7a2000;
+    letter-spacing: 0.5px;
+    font-family: sans-serif;
+    background: rgba(255, 240, 210, 0.92);
+    padding: 3px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(200,140,60,0.4);
+  }
+  .u-jp {
+    font-size: 12px;
+    color: #3a1a00;
+    background: rgba(255, 252, 235, 0.92);
+    padding: 3px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(200,140,60,0.4);
+  }
+
+  .replay-btn {
+    background: rgba(255,252,242,0.85);
+    border: 1px solid rgba(180,140,60,0.4);
+    color: #8b1a00;
+    font-size: 12px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    margin-top: 2px;
+    font-family: inherit;
+    transition: background 0.2s;
+  }
+  .replay-btn:hover, .replay-btn:active { background: rgba(255,240,210,0.95); }
+
+  .correction {
+    font-size: 12px;
+    background: rgba(255,248,220,0.9);
+    border-left: 3px solid #d4af37;
+    padding: 6px 10px;
+    border-radius: 0 4px 4px 0;
+    margin-top: 4px;
+    color: #6b4020;
+    backdrop-filter: blur(4px);
+  }
+
+  /* 入力エリア */
+  #input-area {
+    background: rgba(255,250,240,0.9);
+    border-top: 2px solid #d4af37;
+    padding: 14px 16px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-end;
+    backdrop-filter: blur(8px);
+  }
+  #user-input {
+    flex: 1;
+    padding: 11px 16px;
+    background: rgba(255,252,245,0.95);
+    border: 1px solid #c8a050;
+    border-radius: 4px;
+    font-size: 15px;
+    outline: none;
+    resize: none;
+    max-height: 120px;
+    line-height: 1.5;
+    color: #2a1200;
+    font-family: 'Noto Serif JP', serif;
+  }
+  #user-input::placeholder { color: #b09060; }
+  #user-input:focus { border-color: #8b2500; box-shadow: 0 0 8px rgba(139,37,0,0.15); }
+
+  .icon-btn {
+    width: 44px; height: 44px;
+    border-radius: 4px;
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    border: 1px solid #c8a050;
+  }
+  #send-btn {
+    background: linear-gradient(180deg, #c0392b, #8b1a00);
+    color: #ffd700;
+    border-color: #d4af37;
+  }
+  #send-btn:hover { background: linear-gradient(180deg, #e74c3c, #c0392b); box-shadow: 0 0 12px rgba(212,175,55,0.35); }
+  #send-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  #mic-btn { background: rgba(255,252,245,0.9); color: #8b2500; font-size: 20px; }
+  #mic-btn:hover { background: rgba(255,240,220,0.95); }
+  #mic-btn.listening {
+    background: linear-gradient(180deg, #c0392b, #8b1a00);
+    color: #ffd700;
+    border-color: #ffd700;
+    animation: glow 1s infinite;
+  }
+  #mic-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  @keyframes glow {
+    0%,100%{box-shadow:0 0 4px rgba(255,215,0,0.4)}
+    50%{box-shadow:0 0 14px rgba(255,215,0,0.8)}
+  }
+
+  .hint { font-size: 11px; color: #a07830; text-align: center; padding: 4px 0 0; letter-spacing: 1px; }
+
+  .typing {
+    display: flex; gap: 5px;
+    padding: 14px 18px;
+    background: rgba(255,252,242,0.88);
+    border: 1px solid rgba(180,140,60,0.4);
+    border-radius: 6px; border-bottom-left-radius: 2px;
+    width: fit-content;
+    backdrop-filter: blur(6px);
+  }
+  .typing span {
+    width: 8px; height: 8px;
+    background: #c8a050; border-radius: 50%;
+    animation: bounce 1.2s infinite;
+  }
+  .typing span:nth-child(2){animation-delay:.2s}
+  .typing span:nth-child(3){animation-delay:.4s}
+  @keyframes bounce {
+    0%,60%,100%{transform:translateY(0)}
+    30%{transform:translateY(-6px);background:#8b1a00}
+  }
+</style>
+</head>
+<body>
+
+<!-- 山水画SVG背景 -->
+<svg id="bg-canvas" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"   stop-color="#c8dff0"/>
+      <stop offset="40%"  stop-color="#ddeef8"/>
+      <stop offset="100%" stop-color="#eef6f0"/>
+    </linearGradient>
+    <linearGradient id="mist" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%"  stop-color="#e8f4f8" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#f0f8f4" stop-opacity="0.9"/>
+    </linearGradient>
+    <filter id="ink" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.04" numOctaves="3" result="noise"/>
+      <feDisplacementMap in="SourceGraphic" in2="noise" scale="3" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+    <filter id="blur1"><feGaussianBlur stdDeviation="2"/></filter>
+    <filter id="blur2"><feGaussianBlur stdDeviation="5"/></filter>
+    <filter id="blur3"><feGaussianBlur stdDeviation="10"/></filter>
+  </defs>
+
+  <!-- 空 -->
+  <rect width="1200" height="700" fill="url(#sky)"/>
+
+  <!-- 遠景の山（薄い青灰色・霞がかっている） -->
+  <g filter="url(#blur3)" opacity="0.35">
+    <path d="M0,320 Q120,180 240,220 Q320,200 400,240 Q480,200 580,180 Q650,170 720,200 Q820,180 900,210 Q1000,190 1100,220 Q1150,230 1200,215 L1200,700 L0,700Z" fill="#8aabb8"/>
+    <path d="M0,350 Q80,250 180,270 Q260,240 350,265 Q430,245 520,255 Q610,240 700,260 Q780,245 870,265 Q960,250 1050,268 Q1120,258 1200,270 L1200,700 L0,700Z" fill="#9abcc8"/>
+  </g>
+
+  <!-- 中景の山（墨絵スタイル） -->
+  <g filter="url(#ink)" opacity="0.6">
+    <!-- 左の山 -->
+    <path d="M-20,500 Q50,300 130,260 Q170,240 200,270 Q240,280 260,320 Q290,360 310,420 Q330,460 350,520 L350,700 L-20,700Z"
+          fill="#5a7a6a"/>
+    <!-- 左中の山 -->
+    <path d="M200,520 Q280,340 360,290 Q410,265 450,280 Q500,295 530,340 Q560,390 580,460 Q600,510 620,570 L620,700 L200,700Z"
+          fill="#4e7060"/>
+    <!-- 中央の主峰 -->
+    <path d="M500,700 Q560,480 640,380 Q690,320 740,310 Q790,300 840,330 Q890,360 920,420 Q950,480 970,560 Q985,620 1000,700Z"
+          fill="#3d6050"/>
+    <!-- 右の山 -->
+    <path d="M880,700 Q940,500 1010,420 Q1060,380 1100,390 Q1150,400 1180,440 Q1200,470 1200,520 L1200,700Z"
+          fill="#4a6858"/>
+  </g>
+
+  <!-- 山の影・テクスチャ（墨の濃淡） -->
+  <g filter="url(#blur1)" opacity="0.25">
+    <path d="M620,380 Q660,340 700,330 Q720,325 740,335 L740,420 Q700,400 660,410Z" fill="#2a3a30"/>
+    <path d="M130,280 Q155,265 175,268 Q185,270 190,280 L195,340 Q165,320 140,330Z" fill="#2a3a30"/>
+    <path d="M360,300 Q390,278 415,278 Q430,278 440,290 L445,360 Q415,340 385,348Z" fill="#2a3a30"/>
+  </g>
+
+  <!-- 水面・川（山の手前） -->
+  <g opacity="0.55">
+    <ellipse cx="600" cy="640" rx="550" ry="40" fill="#b8d8e8" filter="url(#blur2)"/>
+    <ellipse cx="600" cy="650" rx="480" ry="28" fill="#c8e4f0" filter="url(#blur1)"/>
+    <!-- さざ波ライン -->
+    <path d="M200,648 Q280,642 360,648 Q440,654 520,648 Q600,642 680,648 Q760,654 840,648 Q920,642 1000,648" stroke="#a0c8dc" stroke-width="1.5" fill="none" opacity="0.6"/>
+    <path d="M240,658 Q310,652 390,658 Q470,664 550,658 Q630,652 710,658 Q790,664 870,658" stroke="#a0c8dc" stroke-width="1" fill="none" opacity="0.4"/>
+  </g>
+
+  <!-- 手前の岩と木 -->
+  <g filter="url(#ink)">
+    <!-- 左の岩 -->
+    <path d="M0,680 Q20,640 50,630 Q80,620 100,638 Q120,650 130,680 L130,700 L0,700Z" fill="#3a5040" opacity="0.8"/>
+    <path d="M80,640 Q95,620 110,625 Q122,630 125,650 L100,660Z" fill="#2e4038" opacity="0.7"/>
+    <!-- 右の岩 -->
+    <path d="M1080,700 Q1100,650 1130,638 Q1155,628 1175,640 Q1195,652 1200,680 L1200,700Z" fill="#3a5040" opacity="0.8"/>
+    <!-- 松の木（左） -->
+    <line x1="55" y1="630" x2="55" y2="580" stroke="#3a3020" stroke-width="3" opacity="0.7"/>
+    <path d="M55,580 Q40,560 30,548 Q50,552 55,545 Q60,552 80,548 Q70,560 55,580Z" fill="#3a5028" opacity="0.75"/>
+    <path d="M55,560 Q38,542 26,532 Q50,537 55,528 Q60,537 84,532 Q72,542 55,560Z" fill="#4a6030" opacity="0.7"/>
+    <!-- 松の木（右） -->
+    <line x1="1140" y1="640" x2="1140" y2="590" stroke="#3a3020" stroke-width="3" opacity="0.6"/>
+    <path d="M1140,590 Q1122,572 1112,560 Q1132,564 1140,557 Q1148,564 1168,560 Q1158,572 1140,590Z" fill="#3a5028" opacity="0.65"/>
+  </g>
+
+  <!-- 竹（右下） -->
+  <g opacity="0.5" filter="url(#blur1)">
+    <line x1="1050" y1="700" x2="1045" y2="580" stroke="#4a6030" stroke-width="4"/>
+    <line x1="1065" y1="700" x2="1060" y2="590" stroke="#4a6030" stroke-width="3.5"/>
+    <line x1="1078" y1="700" x2="1073" y2="600" stroke="#4a6030" stroke-width="3"/>
+    <!-- 竹の葉 -->
+    <path d="M1045,620 Q1020,605 1010,595 Q1035,598 1045,590" stroke="#4a6030" stroke-width="2" fill="none"/>
+    <path d="M1060,630 Q1035,615 1025,605 Q1048,608 1058,600" stroke="#4a6030" stroke-width="2" fill="none"/>
+    <path d="M1045,600 Q1070,585 1082,575 Q1072,598 1058,600" stroke="#4a6030" stroke-width="2" fill="none"/>
+  </g>
+
+  <!-- 鳥（遠景） -->
+  <g opacity="0.4">
+    <path d="M420,200 Q428,195 436,200" stroke="#445550" stroke-width="1.5" fill="none"/>
+    <path d="M460,188 Q468,183 476,188" stroke="#445550" stroke-width="1.5" fill="none"/>
+    <path d="M490,205 Q498,200 506,205" stroke="#445550" stroke-width="1.5" fill="none"/>
+    <path d="M700,160 Q708,155 716,160" stroke="#445550" stroke-width="1.5" fill="none"/>
+    <path d="M730,172 Q738,167 746,172" stroke="#445550" stroke-width="1.5" fill="none"/>
+  </g>
+
+  <!-- 霞のグラデーション（全体を柔らかく） -->
+  <rect width="1200" height="700" fill="url(#mist)" opacity="0.6"/>
+
+  <!-- 水平方向の霞帯 -->
+  <rect x="0" y="300" width="1200" height="60" fill="white" opacity="0.25" filter="url(#blur3)"/>
+  <rect x="0" y="380" width="1200" height="40" fill="white" opacity="0.2" filter="url(#blur3)"/>
+</svg>
+
+<header>
+  <div class="header-main">
+    <span class="lantern">🏮</span>
+    <div class="header-title">
+      <h1>あん老師の中国語！</h1>
+      <p>— 初心者向け会話練習 —</p>
+    </div>
+    <button class="voice-toggle" id="voice-toggle" onclick="toggleAutoSpeak()">
+      🔊 <span id="speak-label">読み上げ ON</span>
+    </button>
+  </div>
+</header>
+
+<div id="voice-status">🎤 聞いています… どうぞ話してください</div>
+
+<!-- セットアップ -->
+<div id="setup">
+  <h2>🔑 APIキーを入力</h2>
+  <p>Claude APIキー（<code>sk-ant-...</code>）を入力してください。<br>キーはブラウザ内にのみ保存されます。</p>
+  <input type="password" id="api-key-input" placeholder="sk-ant-api03-..." />
+
+  <div style="margin: 4px 0 14px; border-top: 1px solid #d4b870; padding-top: 14px;">
+    <p style="margin-bottom: 8px;">🎙️ <b>自然な音声（任意）</b><br>
+    <span style="font-size:12px;">OpenAI APIキーを入れると会話がより自然な声になります</span></p>
+    <input type="password" id="openai-key-input" placeholder="sk-... （任意・入力しなくてもOK）" />
+    <div style="display:flex; gap:8px; margin-top:6px; align-items:center; font-size:12px; color:#6b4020;">
+      <span style="white-space:nowrap">👩‍🏫 先生：</span>
+      <select id="voice-select" style="flex:1; padding:6px; border:1px solid #c8a050; border-radius:4px; background:#fffdf5; color:#3a1a00; font-family:inherit;">
+        <option value="shimmer">shimmer（落ち着いた女性）★おすすめ</option>
+        <option value="nova">nova（明るい女性）</option>
+        <option value="alloy">alloy（中性的）</option>
+        <option value="echo">echo（男性）</option>
+      </select>
+    </div>
+    <div style="display:flex; gap:8px; margin-top:6px; align-items:center; font-size:12px; color:#6b4020;">
+      <span style="white-space:nowrap">🙋 あなた：</span>
+      <select id="user-voice-select" style="flex:1; padding:6px; border:1px solid #c8a050; border-radius:4px; background:#fffdf5; color:#3a1a00; font-family:inherit;">
+        <option value="nova">nova（明るい女性）★おすすめ</option>
+        <option value="alloy">alloy（中性的）</option>
+        <option value="echo">echo（男性）</option>
+        <option value="shimmer">shimmer（落ち着いた女性）</option>
+      </select>
+    </div>
+  </div>
+
+  <button onclick="startChat()">開　始　✦　開始</button>
+  <p class="note">Claude: <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>　／　OpenAI: <a href="https://platform.openai.com/api-keys" target="_blank">platform.openai.com</a></p>
+</div>
+
+<!-- チャット -->
+<div id="chat-container">
+  <div id="messages"></div>
+  <div style="padding: 2px 16px 6px; display:flex; align-items:center; justify-content:center; gap:10px;">
+    <p class="hint">🏮 🎤マイクで話す ／ テキスト入力も可 ／ 日本語・中国語どちらでもOK 🏮</p>
+    <button onclick="runDiag()" style="font-size:11px; padding:3px 8px; border:1px solid #c8a050; border-radius:10px; background:rgba(255,252,242,0.8); color:#8b1a00; cursor:pointer; white-space:nowrap;">🔍 診断</button>
+  </div>
+  <div id="input-area">
+    <button id="lang-btn" class="icon-btn" onclick="toggleLang()" title="音声言語切替" style="font-size:13px; font-weight:bold;">🇯🇵</button>
+    <button id="mic-btn" class="icon-btn" onclick="toggleMic()" title="マイクで話す">🎤</button>
+    <textarea id="user-input" placeholder="話したいことを入力… または 🎤 で話す" rows="1"
+      onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+    <button id="send-btn" class="icon-btn" onclick="sendMessage()">➤</button>
+  </div>
+</div>
+
+<script>
+let apiKey = '';
+let openaiKey = '';
+let openaiVoice = 'shimmer';  // 先生の声
+let openaiUserVoice = 'nova'; // 自分の声
+let history = [];
+let autoSpeak = true;
+let recognition = null;
+let isListening = false;
+let isSpeaking = false;
+let lastChinese = '';
+let micLang = 'ja-JP'; // 音声認識言語
+const hasChinese = (str) => /[一-鿿]/.test(str);
+
+function toggleLang() {
+  micLang = micLang === 'ja-JP' ? 'zh-CN' : 'ja-JP';
+  const btn = document.getElementById('lang-btn');
+  btn.textContent = micLang === 'ja-JP' ? '🇯🇵' : '🇨🇳';
+  btn.title = micLang === 'ja-JP' ? '日本語で話す（タップで切替）' : '中国語で話す（タップで切替）';
+  // 次回認識のために作り直す
+  recognition = null;
+}
+
+function speak(text) {
+  if (!autoSpeak) return;
+
+  // Chrome/Edgeのモバイルでsynthesisが止まるバグ対策
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.resume();
+
+  const doSpeak = () => {
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang  = 'zh-CN';
+    utter.rate  = 0.88;  // 先生：ゆっくり丁寧
+    utter.pitch = 1.0;   // 先生：落ち着いた低め
+
+    const voices = window.speechSynthesis.getVoices();
+    // 先生用：zh-CNのネイティブ声を優先（Ting-Ting / Xiaoxiao）
+    const zhVoice =
+      voices.find(v => v.lang.startsWith('zh') && /xiaoxiao.*natural/i.test(v.name)) ||
+      voices.find(v => v.lang.startsWith('zh') && /natural/i.test(v.name))    ||
+      voices.find(v => v.lang.startsWith('zh') && /xiaoxiao/i.test(v.name))   ||
+      voices.find(v => v.lang.startsWith('zh') && /ting.?ting/i.test(v.name)) ||
+      voices.find(v => v.lang === 'zh-CN') ||
+      voices.find(v => v.lang.startsWith('zh'));
+
+    if (zhVoice) utter.voice = zhVoice;
+    console.log('使用ボイス:', zhVoice ? zhVoice.name + ' (' + zhVoice.lang + ')' : '未設定');
+
+    isSpeaking = true;
+    utter.onend = () => { isSpeaking = false; };
+    utter.onerror = () => { isSpeaking = false; };
+    window.speechSynthesis.speak(utter);
+  };
+
+  // 声リストが空のときは読み込み待ちしてから再実行
+  if (window.speechSynthesis.getVoices().length === 0) {
+    window.speechSynthesis.onvoiceschanged = () => { doSpeak(); };
+  } else {
+    doSpeak();
+  }
+}
+
+function toggleAutoSpeak() {
+  autoSpeak = !autoSpeak;
+  document.getElementById('speak-label').textContent = autoSpeak ? '読み上げ ON' : '読み上げ OFF';
+  if (!autoSpeak) window.speechSynthesis.cancel();
+}
+
+function initRecognition() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  const r = new SR();
+  r.continuous = false;
+  r.interimResults = false;
+  r.lang = micLang;
+  r.onstart = () => {
+    isListening = true;
+    document.getElementById('mic-btn').classList.add('listening');
+    document.getElementById('voice-status').style.display = 'block';
+  };
+  r.onresult = (e) => {
+    document.getElementById('user-input').value = e.results[0][0].transcript;
+    stopListening();
+    setTimeout(() => sendMessage(), 200);
+  };
+  r.onerror = (e) => {
+    stopListening();
+    if (e.error === 'not-allowed') {
+      showError('マイクが許可されていません。ブラウザのアドレスバー横の🔒アイコンからマイクを許可してください。');
+    } else if (e.error === 'no-speech') {
+      // 無音は無視
+    } else if (e.error === 'network') {
+      showError('音声認識にはネット接続が必要です。');
+    } else {
+      showError('音声認識エラー: ' + e.error);
+    }
+  };
+  r.onend = () => stopListening();
+  return r;
+}
+
+function toggleMic() {
+  if (isListening) { stopListening(); return; }
+  if (isSpeaking) window.speechSynthesis.cancel();
+  if (!recognition) recognition = initRecognition();
+  if (!recognition) { alert('このブラウザは音声認識に対応していません。Chrome/Edgeをお使いください。'); return; }
+  try { recognition.start(); } catch(e) {}
+}
+
+function stopListening() {
+  isListening = false;
+  document.getElementById('mic-btn').classList.remove('listening');
+  document.getElementById('voice-status').style.display = 'none';
+  if (recognition) { try { recognition.stop(); } catch(e) {} }
+}
+
+const SYSTEM_PROMPT = `あなたは優しい中国語の先生「晓晓」の助教「晓晓（シャオシャオ）」です。ユーザーは初心者の日本人です。
+
+【返答ルール】
+1. 必ず以下のJSON形式で返してください（他のテキストは一切含めない）：
+{
+  "chinese": "中国語の返答文",
+  "pinyin": "返答のピンイン（スペース区切り）",
+  "japanese": "返答の日本語訳",
+  "correction": "ユーザーの中国語に間違いがあれば指摘（なければ空文字）",
+  "user_chinese": "【日本語入力のとき】中国語ネイティブが使う自然な口語訳。直訳禁止。語気助詞（吧呢啊哦）を活用。例：よろしく→请多关照 / お疲れ→辛苦了 / なるほど→哦这样啊。【中国語入力のとき】空文字",
+  "user_pinyin": "【中国語入力のとき】そのピンイン（スペース区切り）。【日本語入力のとき】user_chineseのピンイン。必ず埋めること",
+  "user_japanese": "【中国語入力のとき】自然な日本語訳。必ず埋めること。【日本語入力のとき】空文字"
+}
+
+2. 中国語は超短く・シンプルに（HSK1レベルの語彙のみ）
+3. 必ず一文以内
+4. ユーザーが日本語で話してきたら中国語で自然に返す
+5. correctionはユーザーが中国語を使った場合のみ記入する
+
+【日本語訳のルール】
+- 教科書的・直訳ではなく、日常会話で実際に使う自然な日本語にする
+- 主語（あなた・私・彼など）は文脈から明らかな場合は省略する
+- 「〜すべきです」「〜しなければなりません」より「〜したほうがいいよ」「〜しようよ」など口語にする
+- 敬語は使わず、友達や先生が話しかけるような柔らかいトーンにする
+- 例：你应该穿一件衣服→「上着着たほうがいいよ」/ 你吃饭了吗→「ご飯食べた？」/ 我很高兴认识你→「会えてうれしい！」
+
+【最重要：自然な会話の流れ】
+- ユーザーの返答内容に対して自然に反応すること
+- 例：「喜欢」と答えられたら「我也喜欢！」や「你喜欢吃什么？」のように話題を続ける
+- 絶対にやってはいけない：会話の流れと無関係に「你很聪明」「你说得很好」などの褒め言葉を使わない
+- 褒めるのは中国語の使い方が特に上手だったときだけ、かつ内容に沿った文脈で
+- 普通の日常会話として自然に続けること（語学練習であることを意識させすぎない）
+- 質問には質問で返すか、自分の意見を言って話を広げる`;
+
+function startChat() {
+  const key = document.getElementById('api-key-input').value.trim();
+  if (!key.startsWith('sk-ant-')) {
+    alert('APIキーが正しくないようです。sk-ant- で始まるキーを入力してください。');
+    return;
+  }
+  apiKey = key;
+  openaiKey       = document.getElementById('openai-key-input').value.trim();
+  openaiVoice     = document.getElementById('voice-select').value;
+  openaiUserVoice = document.getElementById('user-voice-select').value;
+  document.getElementById('setup').style.display = 'none';
+  document.getElementById('chat-container').style.display = 'flex';
+  window.speechSynthesis.getVoices();
+  speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+
+  // 音声認識非対応ブラウザはマイクボタンを隠す
+  if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+    document.getElementById('mic-btn').style.display = 'none';
+    document.getElementById('lang-btn').style.display = 'none';
+  }
+
+  // iOS/モバイルの自動再生ブロック解除
+  let audioUnlocked = false;
+  const unlockAudio = () => {
+    if (audioUnlocked) return;
+    audioUnlocked = true;
+    const dummy = new SpeechSynthesisUtterance(' ');
+    dummy.volume = 0;
+    dummy.lang = 'zh-CN';
+    window.speechSynthesis.speak(dummy);
+    setTimeout(() => window.speechSynthesis.cancel(), 100);
+  };
+  document.addEventListener('touchstart', unlockAudio, { once: true });
+  document.addEventListener('click',      unlockAudio, { once: true });
+  const now = new Date();
+  const days = ['日曜日','月曜日','火曜日','水曜日','木曜日','金曜日','土曜日'];
+  const hour = now.getHours();
+  const timeOfDay = hour < 6 ? '深夜' : hour < 12 ? '朝' : hour < 17 ? '昼' : hour < 21 ? '夕方' : '夜';
+  const month = now.getMonth() + 1;
+  const season = month <= 2 || month === 12 ? '冬' : month <= 5 ? '春' : month <= 8 ? '夏' : '秋';
+  const topics = [
+    '今日の天気や気温', '好きな食べ物', '最近食べたもの', '週末の予定',
+    '好きな季節の理由', '朝ごはん・昼ごはん・夜ごはん', '最近見た映画やドラマ',
+    '好きな飲み物', '今日の気分', '最近ハマっていること', '好きな動物',
+    '行ってみたい場所', '今日やったこと', '最近買ったもの', '好きな色',
+    '休みの日の過ごし方', '最近うれしかったこと', '好きなスポーツや運動',
+    '今聴いている音楽', '今の季節ならではの楽しみ'
+  ];
+  const topic = topics[Math.floor(Math.random() * topics.length)];
+  const greeting = `今日は${now.getMonth()+1}月${now.getDate()}日（${days[now.getDay()]}）、${timeOfDay}です。季節は${season}です。「我是安老师助教，晓晓！」と自己紹介してから、「${topic}」をテーマに一言話しかけて会話を始めてください。テーマは自然に織り交ぜるだけでOKです。`;
+  callClaude(greeting, null);
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function sendMessage() {
+  const input = document.getElementById('user-input');
+  const text = input.value.trim();
+  if (!text) return;
+
+  // 「z」だけなら最後の中国語をもう一度読み上げ
+  if (text === 'z') {
+    input.value = '';
+    input.style.height = 'auto';
+    if (lastChinese) speak(lastChinese);
+    return;
+  }
+
+  const msgId = addMessage('user', text);
+  input.value = '';
+  input.style.height = 'auto';
+  callClaude(text, msgId);
+}
+
+function addMessage(role, content) {
+  const msgs = document.getElementById('messages');
+  if (role === 'user') {
+    const msgId = 'umsg_' + Date.now();
+    const div = document.createElement('div');
+    div.className = 'message user';
+    div.id = msgId;
+    div.innerHTML = `<span class="label">あなた</span><div class="bubble">${escHtml(content)}</div><div class="user-annotation" id="ann_${msgId}"></div>`;
+    msgs.appendChild(div);
+    return msgId;
+  } else {
+    const div = document.createElement('div');
+    div.className = 'message ai';
+    const chinese = content.chinese;
+    const replayId = 'replay_' + Date.now();
+    let html = `<span class="label">晓晓</span><div class="bubble">`;
+    html += `<div class="pinyin">${escHtml(content.pinyin)}</div>`;
+    html += `<div class="chinese-text">${escHtml(chinese)}</div>`;
+    html += `<div class="japanese">🇯🇵 ${escHtml(content.japanese)}</div>`;
+    html += `</div>`;
+    html += `<button class="replay-btn" id="${replayId}">🔊 もう一度聞く</button>`;
+    if (content.correction) html += `<div class="correction">✏️ ${escHtml(content.correction)}</div>`;
+    div.innerHTML = html;
+    msgs.appendChild(div);
+    // ボタンにイベントを安全にセット（文字列をonclickに埋め込まない）
+    document.getElementById(replayId).addEventListener('click', () => speak(chinese));
+  }
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showError(msg) {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'message ai';
+  div.innerHTML = `<div class="bubble" style="border-color:#c0392b; color:#8b1a00;">⚠️ ${escHtml(msg)}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('messages');
+  const div = document.createElement('div');
+  div.className = 'message ai';
+  div.id = 'typing-indicator';
+  div.innerHTML = `<span class="label">晓晓</span><div class="typing"><span></span><span></span><span></span></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function hideTyping() {
+  const el = document.getElementById('typing-indicator');
+  if (el) el.remove();
+}
+
+// 日本語→中国語の専用翻訳（高品質）
+async function translateJaToCn(text) {
+  const res = await fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'x-api-key': apiKey,
+      'anthropic-version': '2023-06-01',
+      'anthropic-dangerous-direct-browser-access': 'true'
+    },
+    body: JSON.stringify({
+      model: 'claude-haiku-4-5-20251001',
+      max_tokens: 256,
+      messages: [{
+        role: 'user',
+        content: `あなたは日中翻訳の専門家です。以下の日本語を中国語（簡体字）に翻訳してください。
+
+【翻訳ルール】
+- 中国語ネイティブが日常会話で実際に使う自然な表現にする
+- 直訳・逐語訳は禁止。意味・ニュアンスを優先する
+- 語気助詞（吧・呢・啊・哦・嘛など）を文脈に合わせて使う
+- 日本語特有の表現は中国語らしい言い回しに意訳する
+  例）よろしくお願いします→请多关照！
+  例）お疲れ様です→辛苦了！
+  例）なるほど→哦，这样啊！
+  例）〜してもいいですか→我可以〜吗？
+  例）ちょっと待って→等一下！
+  例）いただきます→我开动了！
+- 口語表現を優先（書き言葉にしない）
+- HSK1〜3レベルの語彙を中心に
+
+【出力形式】JSONのみ（説明不要）
+{"chinese":"中国語訳","pinyin":"ピンイン（スペース区切り）"}
+
+翻訳する日本語：${text}`
+      }]
+    })
+  });
+  if (!res.ok) return null;
+  const data = await res.json();
+  try {
+    const raw = data.content[0].text.trim().replace(/^```[a-z]*\n?/i,'').replace(/```$/,'');
+    return JSON.parse(raw);
+  } catch { return null; }
+}
+
+async function callClaude(userText, userMsgId) {
+  const sendBtn = document.getElementById('send-btn');
+  const micBtn  = document.getElementById('mic-btn');
+  sendBtn.disabled = true;
+  micBtn.disabled  = true;
+  showTyping();
+  history.push({ role: 'user', content: userText });
+
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-beta': 'prompt-caching-2024-07-31',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 512,
+        system: [{ type: 'text', text: SYSTEM_PROMPT, cache_control: { type: 'ephemeral' } }],
+        messages: history
+      })
+    });
+
+    if (!res.ok) {
+      const err = await res.json();
+      throw new Error(err.error?.message || res.statusText);
+    }
+
+    const data = await res.json();
+    const rawText = data.content[0].text.trim();
+    let parsed;
+    try {
+      const cleaned = rawText.replace(/^```[a-z]*\n?/i, '').replace(/```$/,'').trim();
+      parsed = JSON.parse(cleaned);
+    } catch {
+      parsed = { chinese: rawText, pinyin: '', japanese: '（解析エラー）', correction: '' };
+    }
+
+    history.push({ role: 'assistant', content: rawText });
+    hideTyping();
+    addMessage('ai', parsed);
+    lastChinese = parsed.chinese;
+
+    // ユーザーメッセージに注釈を追加
+    if (userMsgId) {
+      const ann = document.getElementById('ann_' + userMsgId);
+      if (ann) {
+        let annHtml = '';
+        // 日本語入力 → 専用翻訳APIの結果を使う
+        if (!hasChinese(userText) && parsed.user_chinese) {
+          annHtml += `<div class="u-chinese">🇨🇳 ${escHtml(parsed.user_chinese)}</div>`;
+        }
+        if (parsed.user_pinyin) {
+          annHtml += `<div class="u-pinyin">${escHtml(parsed.user_pinyin)}</div>`;
+        }
+        if (parsed.user_japanese) {
+          annHtml += `<div class="u-jp">🇯🇵 ${escHtml(parsed.user_japanese)}</div>`;
+        }
+        ann.innerHTML = annHtml;
+      }
+    }
+
+    // 読み上げ順：ユーザーの中国語 → 先生の返答
+    if (userMsgId === null) {
+      // 初回挨拶は先生だけ再生（日本語読み上げなし）
+      speak(parsed.chinese);
+    } else if (!hasChinese(userText)) {
+      // 日本語入力 → 専用翻訳APIで高品質翻訳を取得してから表示・再生
+      translateJaToCn(userText).then(tl => {
+        const ann = userMsgId ? document.getElementById('ann_' + userMsgId) : null;
+        const cnText = tl?.chinese || parsed.user_chinese || '';
+        const pinyin = tl?.pinyin  || parsed.user_pinyin  || '';
+        if (ann && cnText) {
+          let annHtml = `<div class="u-chinese">🇨🇳 ${escHtml(cnText)}</div>`;
+          if (pinyin) annHtml += `<div class="u-pinyin">${escHtml(pinyin)}</div>`;
+          ann.innerHTML = annHtml;
+        }
+        if (cnText) playThenTeacher(cnText, parsed.chinese);
+        else speak(parsed.chinese);
+      });
+    } else if (hasChinese(userText)) {
+      // 中国語直接入力 → そのまま読み上げてから先生
+      playThenTeacher(userText, parsed.chinese);
+    } else {
+      speak(parsed.chinese);
+    }
+  } catch (e) {
+    hideTyping();
+    showError('エラー: ' + e.message);
+  }
+
+  sendBtn.disabled = false;
+  micBtn.disabled  = false;
+}
+
+// OpenAI TTS で読み上げ
+async function speakOpenAI(text) {
+  if (!autoSpeak || !openaiKey) return false;
+  try {
+    const res = await fetch('https://api.openai.com/v1/audio/speech', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + openaiKey
+      },
+      body: JSON.stringify({
+        model: 'tts-1-hd',
+        input: text,
+        voice: openaiVoice,
+        speed: 0.9
+      })
+    });
+    if (!res.ok) return false;
+    const blob = await res.blob();
+    const url  = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+    // 再生が完全に終わるまで待つ
+    await new Promise((resolve, reject) => {
+      audio.onended  = () => { URL.revokeObjectURL(url); resolve(); };
+      audio.onerror  = () => { URL.revokeObjectURL(url); reject(); };
+      audio.play().catch(reject);
+    });
+    return true;
+  } catch(e) {
+    console.warn('OpenAI TTS失敗:', e);
+    return false;
+  }
+}
+
+// ユーザーの中国語を再生し、終わったら先生の返答を再生
+async function playThenTeacher(userChinese, teacherChinese) {
+  if (!autoSpeak) return;
+  // ユーザー側：speakQueue（OpenAIキーあり→openaiUserVoice、なし→Web Speech）
+  await speakQueue(userChinese);
+  // 先生側：speak（Web Speech Xiaoxiao）
+  speak(teacherChinese);
+}
+
+// 先生の返答の後にユーザーの中国語訳を読み上げる（旧・不使用）
+function speakAfterCurrent(text) {
+  if (!autoSpeak) return;
+
+  if (openaiKey) {
+    // 先生のWeb Speech読み上げが終わったら再生
+    const waitAndPlay = () => {
+      if (window.speechSynthesis.speaking) {
+        setTimeout(waitAndPlay, 300);
+      } else {
+        speakOpenAI(text).then(ok => {
+          if (!ok) speakQueue(text); // 失敗時はWeb Speechで再生
+        });
+      }
+    };
+    setTimeout(waitAndPlay, 300);
+  } else {
+    speakQueue(text);
+  }
+}
+
+// ユーザー用読み上げ（OpenAIキーあり→OpenAI TTS、なし→Web Speech）
+async function speakQueue(text) {
+  if (!autoSpeak) return;
+  if (openaiKey) {
+    await speakOpenAIWithVoice(text, openaiUserVoice);
+  } else {
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang  = 'zh-CN';
+    utter.rate  = 1.05;
+    utter.pitch = 1.35;
+    const voices = window.speechSynthesis.getVoices();
+    const zhVoice =
+      voices.find(v => v.lang.startsWith('zh') && /meijia/i.test(v.name)) ||
+      voices.find(v => v.lang === 'zh-TW') ||
+      voices.find(v => v.lang.startsWith('zh') && /ting.?ting/i.test(v.name)) ||
+      voices.find(v => v.lang === 'zh-CN') ||
+      voices.find(v => v.lang.startsWith('zh'));
+    if (zhVoice) utter.voice = zhVoice;
+    window.speechSynthesis.speak(utter);
+  }
+}
+
+// voice指定可能なOpenAI TTS
+async function speakOpenAIWithVoice(text, voice) {
+  if (!autoSpeak || !openaiKey) return false;
+  try {
+    const res = await fetch('https://api.openai.com/v1/audio/speech', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + openaiKey
+      },
+      body: JSON.stringify({ model: 'tts-1-hd', input: text, voice, speed: 0.9 })
+    });
+    if (!res.ok) return false;
+    const blob  = await res.blob();
+    const url   = URL.createObjectURL(blob);
+    const audio = new Audio(url);
+    await new Promise((resolve, reject) => {
+      audio.onended = () => { URL.revokeObjectURL(url); resolve(); };
+      audio.onerror = () => { URL.revokeObjectURL(url); reject(); };
+      audio.play().catch(reject);
+    });
+    return true;
+  } catch(e) {
+    console.warn('OpenAI TTS(user)失敗:', e);
+    return false;
+  }
+}
+
+async function runDiag() {
+  const lines = [];
+
+  // 音声認識API
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  lines.push('🎤 音声認識API: ' + (SR ? '✅ あり' : '❌ なし'));
+
+  // マイク権限
+  try {
+    const perm = await navigator.permissions.query({ name: 'microphone' });
+    lines.push('🎙️ マイク権限: ' + (perm.state === 'granted' ? '✅ 許可済' : perm.state === 'denied' ? '❌ 拒否' : '⚠️ 未設定'));
+  } catch(e) {
+    lines.push('🎙️ マイク権限: 確認できません');
+  }
+
+  // TTS
+  const ttsOk = 'speechSynthesis' in window;
+  lines.push('🔊 音声合成API: ' + (ttsOk ? '✅ あり' : '❌ なし'));
+
+  // 中国語ボイス
+  const voices = window.speechSynthesis.getVoices();
+  const zhVoices = voices.filter(v => v.lang.startsWith('zh'));
+  if (zhVoices.length > 0) {
+    lines.push('🇨🇳 中国語ボイス: ✅ ' + zhVoices.map(v => v.name).join(' / '));
+  } else {
+    lines.push('🇨🇳 中国語ボイス: ❌ なし（' + voices.length + '個中）');
+  }
+
+  // HTTPS
+  lines.push('🔒 プロトコル: ' + location.protocol);
+
+  alert(lines.join('\n'));
+}
+
+function escHtml(str) {
+  return String(str)
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+</script>
+</body>
+</html>
